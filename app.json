@@ -2,7 +2,7 @@
   "expo": {
     "name": "ClockMate",
     "slug": "clockmate",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "clockmate",
@@ -48,6 +48,13 @@
             "enableShrinkResourcesInReleaseBuilds": true,
             "useLegacyPackaging": true
           }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

@@ -3,6 +3,7 @@ import { TIME } from "@/constants/time";
 import { Player } from "@/definitions";
 import { GameState, GameStates } from "@/enums";
 import * as Haptics from "expo-haptics";
+import { useSound } from "@/hooks/SoundHooks";
 import { ClockContext } from "./ClockContext";
 
 const DEFAULT_TIME = TIME.FIVE_MINUTES;
@@ -14,6 +15,7 @@ export const ClockProvider = ({ children }: PropsWithChildren) => {
 	const [times, setTimes] = useState<[number, number]>([DEFAULT_TIME, DEFAULT_TIME]);
 	const [activePlayer, setActivePlayer] = useState<Player>(0);
 	const [gameState, setGameState] = useState<GameState>(GameStates.IDLE);
+	const { playClick } = useSound();
 
 	const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const activePlayerRef = useRef<Player>(activePlayer);
@@ -49,6 +51,7 @@ export const ClockProvider = ({ children }: PropsWithChildren) => {
 			if (gameState === GameStates.ENDED || gameState === GameStates.PAUSED) return;
 
 			Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+			playClick();
 
 			if (gameState === GameStates.IDLE) {
 				setActivePlayer(player);
@@ -70,7 +73,7 @@ export const ClockProvider = ({ children }: PropsWithChildren) => {
 				activePlayerRef.current = next;
 			}
 		},
-		[gameState, activePlayer, startTimer]
+		[gameState, activePlayer, startTimer, playClick]
 	);
 
 	const handlePause = useCallback(() => {
@@ -78,12 +81,14 @@ export const ClockProvider = ({ children }: PropsWithChildren) => {
 			clearTimer();
 			setGameState(GameStates.PAUSED);
 			Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+			playClick();
 		} else if (gameState === GameStates.PAUSED) {
 			setGameState(GameStates.RUNNING);
 			startTimer();
 			Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+			playClick();
 		}
-	}, [gameState, clearTimer, startTimer]);
+	}, [gameState, clearTimer, startTimer, playClick]);
 
 	const handleReset = useCallback(() => {
 		clearTimer();
@@ -91,7 +96,8 @@ export const ClockProvider = ({ children }: PropsWithChildren) => {
 		setActivePlayer(0);
 		setGameState(GameStates.IDLE);
 		Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-	}, [clearTimer, initialTime]);
+		playClick();
+	}, [clearTimer, initialTime, playClick]);
 
 	const setTimeControl = useCallback(
 		(seconds: number, inc: number) => {
