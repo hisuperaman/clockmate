@@ -5,13 +5,14 @@ import {
 	ScrollView,
 	KeyboardAvoidingView,
 	Platform,
+	Switch,
 } from "react-native";
 import { useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Chip, IconButton, NumberField, Text, TimeControlButton } from "@/components";
 import { TimeControl } from "@/definitions";
 import { Categories } from "@/enums";
-import { useClock } from "@/hooks";
+import { useClock, useSound } from "@/hooks";
 import { CATEGORIES } from "@/constants/categories";
 import { COLORS } from "@/constants/colors";
 import { SIZES, SPACING } from "@/constants/theme";
@@ -46,6 +47,7 @@ interface SetupScreenProps {
 export function SetupScreen({ onClose }: SetupScreenProps) {
 	const insets = useSafeAreaInsets();
 	const { initialTime, increment: ctxIncrement, setTimeControl } = useClock();
+	const { sfxEnabled, setSfxEnabled } = useSound();
 
 	const matchedPreset = TIME_CONTROLS.find(
 		(tc) => tc.seconds === initialTime && tc.increment === ctxIncrement
@@ -224,6 +226,24 @@ export function SetupScreen({ onClose }: SetupScreenProps) {
 						<Text variant="label" color={COLORS.textSecondary}>Selected</Text>
 						<Text variant="heading">{formatSelectedLabel()}</Text>
 					</View>
+
+					<View style={styles.divider} />
+
+					<Text variant="overline" color={COLORS.textSecondary} style={styles.sectionLabel}>
+						SOUND
+					</Text>
+
+					<View style={styles.settingRow}>
+						<Text variant="body">Click sound</Text>
+						<Switch
+							value={sfxEnabled}
+							onValueChange={setSfxEnabled}
+							trackColor={{ false: COLORS.border, true: COLORS.white }}
+							thumbColor={sfxEnabled ? COLORS.black : COLORS.textSecondary}
+							ios_backgroundColor={COLORS.border}
+							accessibilityLabel="Click sound"
+						/>
+					</View>
 				</ScrollView>
 
 				<Button
@@ -295,6 +315,12 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		alignItems: "center",
 		gap: SPACING.md,
+	},
+	settingRow: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		alignItems: "center",
+		minHeight: SIZES.touch,
 	},
 	confirmBtn: {
 		marginTop: SPACING.lg,

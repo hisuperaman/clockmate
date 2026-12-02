@@ -3,7 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ClockProvider } from "@/contexts";
+import { ClockProvider, SoundProvider } from "@/contexts";
 import { ClockScreen, SetupScreen } from "@/screens";
 import { COLORS } from "@/constants/colors";
 
@@ -34,21 +34,23 @@ export default function App() {
 
 	return (
 		<SafeAreaProvider style={styles.root}>
-			<ClockProvider>
-				<View style={styles.root}>
-					<ClockScreen onOpenSetup={() => setSetupOpen(true)} />
-				</View>
+			<SoundProvider>
+				<ClockProvider>
+					<View style={styles.root}>
+						<ClockScreen onOpenSetup={() => setSetupOpen(true)} />
+					</View>
 
-				<Modal
-					visible={setupOpen}
-					animationType="slide"
-					onRequestClose={closeSetup}
-					statusBarTranslucent
-					navigationBarTranslucent
-				>
-					<SetupScreen onClose={closeSetup} />
-				</Modal>
-			</ClockProvider>
+					<Modal
+						visible={setupOpen}
+						animationType="slide"
+						onRequestClose={closeSetup}
+						statusBarTranslucent
+						navigationBarTranslucent
+					>
+						<SetupScreen onClose={closeSetup} />
+					</Modal>
+				</ClockProvider>
+			</SoundProvider>
 		</SafeAreaProvider>
 	);
 }
